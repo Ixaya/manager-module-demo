@@ -109,21 +109,19 @@ still valid, and `modules verify` still answers for them.
 
 ## Remove
 
-```bash
-bin/cli_run.sh manager/tools modules disable demo
-bin/cli_run.sh manager/tools modules remove ixaya/manager-module-demo
-```
+Disabling and removing are two different promises:
 
 - `disable` stops the module routing and migrating. It deletes no file, no
   table and no recorded migration — that is all "disabled" has ever meant.
 - `remove` runs `composer remove` and drops the module from the project's
   registry config. It refuses to remove a package whose migrations are recorded
-  as applied, because that would leave the tables behind: roll them back first.
+  as applied, because that would leave the tables behind.
 
-Rolling a module's migration back uses the module key the runner prints — its
-location plus its directory, `modules/demo` for a project module — and it has to
-happen **while the module is still enabled**, because a disabled module is not a
-migration target at all and the runner cannot see it:
+So when the module's migration has been applied, the order is: roll back, then
+disable, then remove. The rollback has to happen **while the module is still
+enabled** — a disabled module is not a migration target at all and the runner
+cannot see it. The module key the runner prints is its location plus its
+directory, `modules/demo` here:
 
 ```bash
 bin/cli_run.sh manager/tools migrate 0 modules:demo 1   # down(), to version 0
