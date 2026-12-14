@@ -123,25 +123,36 @@ enabled** — a disabled module is not a migration target at all and the runner
 cannot see it.
 
 The module key is not a module location: it is the path Composer installed the
-package at, relative to the project, and the CLI wants its `/` written as `:`
-because `bin/cli_run.sh` hands the runner one argument per path word.
-`manager/tools plan` prints the key of every target it can see, so ask it
-rather than guess:
+package at, relative to the project, with its `/` written as `:`. `bin/cli_run.sh`
+hands the arguments through as they are — it is the framework's
+`CI_URI::_parse_argv()` that joins them with `/`, so any `/` inside the key
+becomes a segment separator and the key arrives split. The `:` form survives
+that join, and `Tools::migrate_database()` turns it back into `/` with
+`str_replace(':','/', $module_key)`.
+
+`manager/tools plan` lists every target it can see as `<key>:<connection>`, so
+read the key from there rather than guess — and drop the trailing connection
+segment, which `migrate` does not take:
 
 ```bash
-bin/cli_run.sh manager/tools plan     # vendor:ixaya:manager-module-demo:default
-bin/cli_run.sh manager/tools migrate 0 vendor:ixaya:manager-module-demo 1   # down(), to version 0
+bin/cli_run.sh manager/tools plan     # <key>:<connection>, e.g. vendor:ixaya:manager-module-demo:default
+bin/cli_run.sh manager/tools migrate 0 vendor:ixaya:manager-module-demo 1   # key without ":default"; down(), to version 0
 bin/cli_run.sh manager/tools modules disable demo
 bin/cli_run.sh manager/tools modules remove ixaya/manager-module-demo
 ```
 
-`vendor:ixaya:manager-module-demo` is the key of an ordinary install; a path
-repository that lands the package somewhere else prints its own, e.g.
-`demo-pkg:default`. `0` is the version to roll back to and the trailing `1` is
-`confirm_downgrade` — without it the runner refuses to go backwards. A key that
-matches no target is one `[WARN] …:default -> not found` and nothing else,
-which is all that `modules:demo` — the key this README printed before — ever
-gets: `modules/` is a location prefix, and the package is not in a location.
+`vendor:ixaya:manager-module-demo` is the key of an ordinary install: the
+`plan` label above minus its last segment, `:default`. A path repository that
+lands the package somewhere else prints its own, e.g. `demo-pkg:default` for a
+package installed at `demo-pkg/`, whose key is `demo-pkg`. `0` is the version to
+roll back to and the trailing `1` is `confirm_downgrade` — without it the
+runner refuses to go backwards.
+
+A key that matches no target is one `[WARN] …:default -> not found` and **exit
+code 0**: nothing was rolled back and the shell still reports success. A copied
+`vendor:ixaya:manager-module-demo:default`, or the `modules:demo` this README
+printed before, gets exactly that — `modules/` is a location prefix, and the
+package is not in a location.
 
 After that `demo_ping` is gone, the module is out of
 `application/config/modules.php`, and Composer has deleted
