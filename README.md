@@ -7,7 +7,7 @@ lifecycle can be exercised end to end without a product in the way.
 
 | | |
 |---|---|
-| package | `ixaya/manager-module-demo`, `type: manager-module` |
+| package | `ixaya/manager-module-demo`, `type: ixaya-manager-module` |
 | module | `demo` — the name its `module.json` declares |
 | contract | `1` |
 | framework | `manager: ^2.5` |
@@ -22,7 +22,7 @@ lifecycle can be exercised end to end without a product in the way.
 | `controllers/api/Ping.php` | one route, the permission it requires, and the language it answers in |
 | `migrations/default/20261214160000_Demo_ping.php` | `up()` creates `demo_ping`, `down()` drops it |
 | `language/english/demo_lang.php`, `language/spanish/demo_lang.php` | the same key and the same text in both locales |
-| `composer.json` | the package: `type: manager-module`, MIT, no dependencies |
+| `composer.json` | the package: `type: ixaya-manager-module`, MIT, no dependencies |
 
 ## The route
 
@@ -81,7 +81,7 @@ decision, and it only edits the project's `application/config/modules.php`.
 ## Where the package lands
 
 Measured on a clean project with no `composer/installers` and no Composer plugin
-of ours: a `type: manager-module` package is installed in
+of ours: a `type: ixaya-manager-module` package is installed in
 `vendor/<vendor>/<package>/` — here `vendor/ixaya/manager-module-demo/` — and
 never in `application/modules/`:
 
@@ -92,7 +92,7 @@ composer show ixaya/manager-module-demo | grep -E '^(type|path)'
 ```
 
 So the manager resolves an installed module through Composer's own metadata —
-`Composer\InstalledVersions::getInstalledPackagesByType('manager-module')` for
+`Composer\InstalledVersions::getInstalledPackagesByType('ixaya-manager-module')` for
 *which*, `getInstallPath()` for *where* — instead of assuming `vendor/`. A path
 repository, a mirror, `--prefer-source` and a plugin that relocates packages all
 resolve the same way. The module's name comes from its `module.json`, not from

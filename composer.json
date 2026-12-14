@@ -1,7 +1,7 @@
 {
 	"name": "ixaya/manager-module-demo",
 	"description": "Reference manager-module: one route, one migration with its reverse, one permission and ES/EN strings.",
-	"type": "manager-module",
+	"type": "ixaya-manager-module",
 	"license": "MIT",
 	"keywords": ["manager", "module", "demo", "reference"],
 	"require": {
