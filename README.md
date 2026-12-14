@@ -120,18 +120,37 @@ Disabling and removing are two different promises:
 So when the module's migration has been applied, the order is: roll back, then
 disable, then remove. The rollback has to happen **while the module is still
 enabled** — a disabled module is not a migration target at all and the runner
-cannot see it. The module key the runner prints is its location plus its
-directory, `modules/demo` here:
+cannot see it.
+
+The module key is not a module location: it is the path Composer installed the
+package at, relative to the project, and the CLI wants its `/` written as `:`
+because `bin/cli_run.sh` hands the runner one argument per path word.
+`manager/tools plan` prints the key of every target it can see, so ask it
+rather than guess:
 
 ```bash
-bin/cli_run.sh manager/tools migrate 0 modules:demo 1   # down(), to version 0
+bin/cli_run.sh manager/tools plan     # vendor:ixaya:manager-module-demo:default
+bin/cli_run.sh manager/tools migrate 0 vendor:ixaya:manager-module-demo 1   # down(), to version 0
 bin/cli_run.sh manager/tools modules disable demo
 bin/cli_run.sh manager/tools modules remove ixaya/manager-module-demo
 ```
 
+`vendor:ixaya:manager-module-demo` is the key of an ordinary install; a path
+repository that lands the package somewhere else prints its own, e.g.
+`demo-pkg:default`. `0` is the version to roll back to and the trailing `1` is
+`confirm_downgrade` — without it the runner refuses to go backwards. A key that
+matches no target is one `[WARN] …:default -> not found` and nothing else,
+which is all that `modules:demo` — the key this README printed before — ever
+gets: `modules/` is a location prefix, and the package is not in a location.
+
 After that `demo_ping` is gone, the module is out of
 `application/config/modules.php`, and Composer has deleted
 `vendor/ixaya/manager-module-demo/`.
+
+If `remove` still answers *has applied migrations* with `version 0`, the
+framework in use records a completed rollback as a row instead of dropping it.
+The module's schema is already down by then, so `--force` is safe there; a
+framework whose runner drops the row needs no flag.
 
 ## Licence
 
